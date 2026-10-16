@@ -1,4 +1,4 @@
-@import url('https://unpkg.com/ms-sans-serif/ms_sans_serif.css');
+@import url('https://unpkg.com');
 
 /* ==========================================================================
    GLOBAL RESET & PIXELATED FONT RENDERING
@@ -12,7 +12,7 @@ body {
     color: white;
     font-family: 'MS Sans Serif', Tahoma, sans-serif;
     text-align: left;
-    font-size: 13px; /* Increased from 11px */
+    font-size: 16px; /* Increased from 13px */
     margin: 0;
     padding: 0;
 
@@ -38,7 +38,7 @@ body {
 }
 
 .desktop-greeting h1 {
-    font-size: 32px; /* Increased from 28px */
+    font-size: 38px; /* Increased from 32px */
     margin: 0 0 20px 0;
     color: #ffffff;
     text-shadow: 2px 2px 0px #241b3a;
@@ -59,7 +59,7 @@ body {
     align-items: center;
     text-decoration: none;
     color: #ffffff;
-    width: 80px;
+    width: 90px; /* Sized up slightly to hold larger text */
     padding: 6px;
     border: 1px transparent dashed;
 }
@@ -99,7 +99,7 @@ body {
 }
 
 .icon-label {
-    font-size: 12px; /* Increased from 11px */
+    font-size: 14px; /* Increased from 12px */
     text-align: center;
     word-break: break-word;
     text-shadow: 1px 1px 0px #000000;
@@ -124,7 +124,7 @@ body {
     bottom: 0;
     left: 0;
     right: 0;
-    height: 38px;
+    height: 42px; /* Increased from 38px to prevent overflow */
     background-color: #c4b8e5;
     border-top: 2px solid #ffffff;
     display: flex;
@@ -140,8 +140,8 @@ body {
     color: #000000;
     font-family: 'MS Sans Serif', Tahoma, sans-serif;
     font-weight: bold;
-    font-size: 12px; /* Increased from 11px */
-    padding: 3px 10px;
+    font-size: 14px; /* Increased from 12px */
+    padding: 3px 12px;
     display: flex;
     align-items: center;
     gap: 6px;
@@ -161,7 +161,7 @@ body {
 
 .taskbar-divider {
     width: 2px;
-    height: 22px;
+    height: 24px;
     border-left: 1px solid #3f3461;
     border-right: 1px solid #ffffff;
 }
@@ -169,7 +169,7 @@ body {
 .taskbar-item {
     background-color: #c4b8e5;
     padding: 4px 12px;
-    font-size: 12px; /* Increased from 11px */
+    font-size: 14px; /* Increased from 12px */
     font-weight: bold;
     font-family: 'MS Sans Serif', Tahoma, sans-serif;
     border-top: 2px solid #3f3461;
@@ -186,7 +186,7 @@ body {
     border-right: 2px solid #ffffff;
     border-bottom: 2px solid #ffffff;
     padding: 3px 10px;
-    font-size: 12px; /* Increased from 11px */
+    font-size: 14px; /* Increased from 12px */
     font-family: 'MS Sans Serif', Tahoma, sans-serif;
 }
 
@@ -214,9 +214,9 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 4px 8px;
+    padding: 6px 10px;
     font-weight: bold;
-    font-size: 13px; /* Increased from 11px */
+    font-size: 15px; /* Increased from 13px */
     font-family: 'MS Sans Serif', Tahoma, sans-serif;
 }
 
@@ -227,14 +227,14 @@ body {
 
 .win-btn {
     display: inline-block;
-    width: 18px;
-    height: 18px;
+    width: 20px;  /* Bumped sizing to adjust for larger font */
+    height: 20px;
     background-color: #c4b8e5;
     color: #000000;
     text-align: center;
     line-height: 16px;
     text-decoration: none;
-    font-size: 11px;
+    font-size: 13px; /* Increased from 11px */
     font-weight: bold;
     font-family: 'MS Sans Serif', Tahoma, sans-serif;
 
@@ -264,21 +264,21 @@ body {
     padding: 6px 10px;
     background-color: #c4b8e5;
     border-bottom: 1px solid #6b5b95;
-    font-size: 13px; /* Increased from 11px */
+    font-size: 15px; /* Increased from 13px */
     font-family: 'MS Sans Serif', Tahoma, sans-serif;
 }
 
 .address-box {
     background-color: #ffffff;
     color: #000000;
-    padding: 2px 6px;
+    padding: 4px 8px;
     flex-grow: 1;
     border-top: 2px solid #3f3461;
     border-left: 2px solid #3f3461;
     border-right: 2px solid #ffffff;
     border-bottom: 2px solid #ffffff;
     font-family: 'Consolas', 'Courier New', monospace;
-    font-size: 13px; /* Increased from 12px */
+    font-size: 15px; /* Increased from 13px */
 }
 
 .explorer-body {
@@ -288,7 +288,7 @@ body {
 }
 
 .explorer-body h2 {
-    font-size: 16px; /* Increased from 14px */
+    font-size: 20px; /* Increased from 16px */
     font-weight: bold;
     color: #3f3461;
     margin-top: 0;
@@ -297,7 +297,7 @@ body {
 }
 
 .instruction {
-    font-size: 13px; /* Increased from 11px */
+    font-size: 15px; /* Increased from 13px */
     margin-bottom: 16px;
 }
 
@@ -351,7 +351,7 @@ body {
 }
 
 .file-name {
-    font-size: 12px; /* Increased from 11px */
+    font-size: 14px; /* Increased from 12px */
     font-family: 'MS Sans Serif', Tahoma, sans-serif;
 }
 
@@ -365,7 +365,7 @@ body {
 }
 
 .window-body h1 {
-    font-size: 18px; /* Increased from 14px */
+    font-size: 22px; /* Increased from 18px */
     font-weight: bold;
     margin-top: 0;
     margin-bottom: 10px;
@@ -374,7 +374,7 @@ body {
 }
 
 .window-body h2 {
-    font-size: 15px; /* Increased from 12px */
+    font-size: 18px; /* Increased from 15px */
     font-weight: bold;
     color: #3f3461;
     margin-top: 14px;
@@ -383,7 +383,7 @@ body {
 }
 
 .window-body p {
-    font-size: 13px; /* Increased from 11px */
+    font-size: 15px; /* Increased from 13px */
     line-height: 1.5;
     margin-top: 0;
     margin-bottom: 12px;
@@ -411,8 +411,8 @@ body {
 .editor-header {
     background-color: #3f3461;
     color: #ffffff;
-    padding: 4px 8px;
-    font-size: 12px; /* Increased from 11px */
+    padding: 6px 10px;
+    font-size: 14px; /* Increased from 12px */
     font-weight: bold;
     font-family: 'Consolas', 'Courier New', monospace;
 }
@@ -431,26 +431,23 @@ body {
     margin: 0;
     padding: 12px;
     font-family: 'Consolas', 'Courier New', monospace;
-    font-size: 13px; /* Increased from 12px */
+    font-size: 15px; /* Increased from 13px */
     line-height: 1.5;
     white-space: pre;
     word-break: normal;
     word-spacing: normal;
 }
-
 .editor-content code {
     font-family: inherit;
     background: transparent;
     padding: 0;
 }
-
 /* Scrollbars */
 .editor-content::-webkit-scrollbar {
     width: 14px;
     height: 14px;
     background-color: #c4b8e5;
 }
-
 .editor-content::-webkit-scrollbar-thumb {
     background-color: #a091cf;
     border-top: 2px solid #ffffff;
@@ -458,7 +455,6 @@ body {
     border-right: 2px solid #3f3461;
     border-bottom: 2px solid #3f3461;
 }
-
 .pdf-iframe {
     display: block;
     width: 100%;
@@ -472,7 +468,6 @@ body {
     border-bottom: 2px solid #ffffff;
     box-sizing: border-box;
 }
-
 /* Python Code File Icon */
 .py-file-icon {
     width: 34px;
@@ -489,7 +484,6 @@ body {
     position: relative;
     box-sizing: border-box;
 }
-
 /* Retro Folded Corner */
 .py-file-icon::after {
     content: '';
@@ -502,35 +496,29 @@ body {
     display: block;
     width: 0;
 }
-
 /* Horizontal Code Lines */
 .py-file-icon .code-line {
     height: 2px;
     background-color: #3f3461;
     width: 100%;
 }
-
 .py-file-icon .code-line:nth-child(1) {
     width: 55%; /* Keeps line clear of the folded top corner */
 }
-
 .py-file-icon .code-line:nth-child(2) {
     width: 80%;
     background-color: #ff79c6; /* Dracula Pink Syntax Accent */
     margin-left: 3px;
 }
-
 .py-file-icon .code-line:nth-child(3) {
     width: 90%;
 }
-
 /* ==========================================================================
-   DRACULA SYNTAX TOKEN OVERRIDES
-   ========================================================================== */
+DRACULA SYNTAX TOKEN OVERRIDES
+========================================================================= */
 .editor-content code.hljs {
     color: #f8f8f2 !important;
 }
-
 .editor-content .hljs-keyword,
 .editor-content .hljs-selector-tag,
 .editor-content .hljs-literal,
@@ -538,13 +526,11 @@ body {
 .editor-content .hljs-link {
     color: #ff79c6 !important;
 }
-
 .editor-content .hljs-function,
 .editor-content .hljs-title,
 .editor-content .hljs-title.function_ {
     color: #50fa7b !important;
 }
-
 .editor-content .hljs-string,
 .editor-content .hljs-meta,
 .editor-content .hljs-name,
@@ -557,20 +543,17 @@ body {
 .editor-content .hljs-template-variable {
     color: #f1fa8c !important;
 }
-
 .editor-content .hljs-comment,
 .editor-content .hljs-quote,
 .editor-content .hljs-deletion,
 .editor-content .hljs-meta .hljs-keyword {
     color: #6272a4 !important;
 }
-
 .editor-content .hljs-number,
 .editor-content .hljs-built_in,
 .editor-content .hljs-builtin-name {
     color: #bd93f9 !important;
 }
-
 .editor-content .hljs-attr,
 .editor-content .hljs-attribute {
     color: #50fa7b !important;

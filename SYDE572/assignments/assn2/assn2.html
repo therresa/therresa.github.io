@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Assignment 2</title>
+  <link rel="stylesheet" href="../../../styles.css">
+
+  <!-- Corrected Dracula Theme CDN -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.8.0/styles/dracula.css">
+
+  <!-- Highlight.js Core Script -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+
+  <!-- Safe DOM Initialization -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      hljs.highlightAll();
+    });
+  </script>
+
+  <!-- LaTeX Math Support -->
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+</head>
+<body>
+
+  <div class="main-content">
+    <!-- Taskbar / Window Title Bar -->
+    <div class="window-titlebar">
+      <span class="title-text">SYDE572 – Assignment 2</span>
+      <div class="window-controls">
+        <a href="../../syde572.html" class="win-btn" title="Back to SYDE572">_</a>
+        <a href="../../../index.html" class="win-btn close-btn" title="Home">X</a>
+      </div>
+    </div>
+
+    <div class="window-body">
+      <!-- Part 1 -->
+      <h1>Assignment 2: Linear Regression</h1>
+      <h2>Part 1: Polynomial Basis Function</h2></p>
+      <h3>Code Implementation (1a)</h3>
+      <p>This code implementation reads the housing data and implements the polynomial regression model for degrees 1 through 7 using the below equation to calculate the weights for each of the basis functions:</p>
+      <p>\[ \mathbf{w} = (\Phi \Phi^T)^{-1} \Phi^T \mathbf{y} \]</p>
+      <p>where \( \mathbf{w} \) is the weight vector, \( \Phi \) is the invertible matrix, and \( (\Phi \Phi^T)^{-1} \Phi^T \) is the pseudo-inverse of \( \Phi \).</p>
+      <p>In order to implement this in Python, I need to figure out how to programmatically build my \( \Phi \) matrix for each of the possible polynomial degrees.</p>
+      <p>This can be done by first determining the possible basis functions. I knew that for a single feature (\( x_1 \)), the basis functions for an n-th degree polynomial would be:</p>
+      <p>\[ 1, x_1, x_1^2, \ldots, x_1^n \]</p>
+      <p>However, this dataset contains multiple features, all of which need to be considered in this regression function. Therefore, for \( i \) features and an \( n \)-th degree polynomial, the total number of basis functions would be:</p>
+      <p>\[ 1, x_1, x_1^2, \ldots, x_1^n, x_2, x_2^2, \ldots, x_2^n, \ldots, x_i^n \]</p>
+      <p>With the above, I can generalize this for any multi-feature dataset for any polynomial degree. Rather than creating lambda functions for every feature, I iterate through every column of data (all data values under a single feature), raise it to the power of each polynomial degree, and stack each resulting vector into a matrix. For a dataset with \( K \) data points, \( M \) features, and a specified polynomial degree \( n \), this will result in \( (1 + M \cdot n) \) bases, or row vectors, in total. Once transposed, this results in a \( K \times (1 + M \cdot n) \) matrix \( \Phi \).</p>
+      <p>Once \( \Phi \) is built, I can calculate the weights using the previous equation. However, I encountered singularity issues when trying to compute the inverse of \( \Phi \Phi^T \) using the NumPy inverse function. This might have been due to some columns of \( \Phi \) becoming linearly dependent or nearly identical, which would result in a determinant of almost 0 and a non-invertible matrix. This also might be due to the high number of parameters (92 once a degree of 7 is reached), which must be fit by only 100 data points. This could also cause singularity issues.</p>
+      <p>To avoid these singularity issues, I decided to use the pseudo-inverse function provided by NumPy and directly take the pseudo-inverse of \( \Phi \) rather than attempt to replicate the pseudo-inverse formula in my code. This proved to be a workaround for singularity issues. The following plot was then produced.</p>
+      <img src="Figure_1_a.png" alt="Polynomial Regression Plot" class="plot-image">
+      <p>As expected, the training RMS error is extremely low, since the weights were derived from the same data. The highest RMS error occurs at degree 1, the lowest occurs at degree 5, and there doesn't appear to be any specific trend in error reduction otherwise. It seems as though any errors present would be due to precision.</p>
+      <p>Conversely, the testing RMS error trends upwards from degree 1 to degree 5. It seems to balloon especially from degree 3 onwards before settling after degree 5. This is indicative of overfitting as it attempts to fit to potential noise or data outliers too closely, causing the RMS error to severely balloon.</p>
+      <!-- Styled Code Box -->
+      <div class="code-editor">
+        <div class="editor-header">
+          <span class="editor-title">q1_polynomialregression.py - Notepad</span>
+        </div>
+        <div class="editor-content">
+          <pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+import pandas as pd
+
+def read_data(file_path, prediction_idx):
+    data = pd.read_csv(file_path, sep=r'\s+')
+    training_data = np.delete(data.iloc[0:100].values, prediction_idx, axis=1)
+    testing_data = np.delete(data.iloc[100:].values, prediction_idx, axis=1)
+    Y_train = data.iloc[:100, prediction_idx].values
+    Y_test = data.iloc[100:, prediction_idx].values
+    return Y_test, Y_train, training_data, testing_data
+
+def build_phi(data, n, prediction_idx):
+    K = data.shape[0]
+    M = data.shape[1]
+    columns = [np.ones(K)]
+    for i in range(0, M):
+        for j in range(1, n+1):
+            columns.append(data[:, i] ** j)
+    Phi = np.stack(columns).T # K x (1 + num_features*n)
+    return Phi
+
+def main():
+    polynomial_degree = 7
+    prediction_idx = 13
+    Y_test, Y_train, train_data, test_data = read_data('C:\\develop\\therresa\\therresa.github.io\\SYDE572\\assignments\\assn2\\housing.data', prediction_idx)
+
+    train_error = []
+    test_error = []
+
+    for i in range(1,polynomial_degree + 1):
+        Phi_train = build_phi(train_data, i, prediction_idx)
+        w = np.linalg.pinv(Phi_train) @ Y_train
+        Y_pred_train = Phi_train @ w
+        train_error.append(np.sqrt(np.mean((Y_train - Y_pred_train) ** 2)))
+
+        Phi_test = build_phi(test_data, i, prediction_idx)
+        Y_pred_test = Phi_test @ w
+        test_error.append(np.sqrt(np.mean((Y_test - Y_pred_test) ** 2)))
+
+    plt.plot(range(1, polynomial_degree + 1), train_error, linestyle='--', marker='o', color='b', label='Train Error')
+    plt.plot(range(1, polynomial_degree + 1), test_error, linestyle='--', marker='s', color='r', label='Test Error')
+
+    for i in range(1, polynomial_degree + 1):
+        plt.annotate(f'{train_error[i-1]:.2f}', xy=(i, train_error[i-1]), textcoords='offset points', xytext=(0,10), ha='center')
+        plt.annotate(f'{test_error[i-1]:.2f}', xy=(i, test_error[i-1]), textcoords='offset points', xytext=(0,-15), ha='center')
+        
+    plt.xlabel('Polynomial Degree')
+    plt.ylabel('Root Mean Square Error')
+    plt.yscale('log')
+    plt.legend()
+    plt.title('Train and Test Error vs Polynomial Degree')
+    plt.show()
+
+if __name__ == "__main__":
+    main()</code></pre>
+        </div>
+      </div>
+
+      <h3>Examining Weights of a Degree 1 Polynomial (1b)</h3>
+      <p>When a polynomial of degree 1 is fitted to the data, the following weights are found (represented as the vector \(\mathrm{w}\)):</p>
+      <p>\[ \mathrm{w} = \begin{bmatrix} 
+      -4.02029357\times 10^{1} \\
+      -3.98786835\times 10^{0} \\
+      6.61290945\times 10^{-3} \\
+      -1.90033892\times 10^{-1} \\
+      -1.32134320\times 10^{-13} \\
+      2.78427343\times 10^{1} \\
+      8.57947040\times 10^{0} \\
+      -7.96380148\times 10^{-2} \\
+      1.33141943\times 10^{-2} \\
+      -2.10120335\times 10^{-1} \\
+      -4.85387587\times 10^{-3} \\
+      1.44249010\times 10^{-1} \\
+      5.41801499\times 10^{-3} \\
+      1.32285607\times 10^{-2} \\
+      \end{bmatrix} \]</p>
+
+      <p>where each weight corresponds to each basis function in the 1-degree polynomial. Respectively, these would be \( 1, x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8, x_9, x_{10}, x_{11}, x_{12}, x_{13} \) - all features excepting the median house value, and the constant term, 1.</p>
+      <p>Looking specifically at the weight for the sixth feature (average number of rooms per dwelling), \( w_6 = 8.57947040 \), we can see that it has a positive relationship with the median house value, and is the second largest weight in the vector. Of course, this makes sense. The more rooms, or the larger a house is, the more valuable it becomes. A strong positive correlation is expected here.</p>
+      <p>Meanwhile, the weight of the eighth feature (weighted distances to five Boston employment centres), \( w_8 = 1.33141943\times 10^{-2} \), has a very slight positive relationship with the median house value - nearly zero. This doesn't really make sense intuitively. Proximity to employment centres might suggest that residents of the area are not gainfully employed or financially secure. However, many of these features are closely related in real life. This may result in collinearity issues that make it difficult for the model to assign distinct weights. This would also explain why I saw the singularity errors when attempting to calculate the pseudoinverse manually instead of using the built-in NumPy function. While the pinv function is able to work around the singularity issue, the collinearity issues persist in the valid resulting answer.</p>
+      
+      <h3>Polynomial Linear Regression 1-D Visualization (1c)</h3>
+      <p>As previously in part 1a), the training data was selected from the first 100 data points, while the testing data was selected from the remaining points.</p>
+      <p>For all three of the following polynomial functions, normalization was applied to the feature data. Given the INDUS feature (proportion of non-retail business acres per town), L1 normalization was used to scale the data from 0-1. By taking the sum of the training data vector elements, and dividing every element by this sum, all values were scaled accordingly. The same training sum was applied to the testing data to avoid shifting the data distribution. Then, this training data was used to build the \( \Phi \) matrix and derive the weights. As before, the same weights were then applied to the testing data's recalculated \( \Phi \).</p>
+      <p>Since the data is now no longer fitted to multiple features, the visualization provides a clearer picture of the regression results and accuracy. This also results in far fewer basis functions.</p>
+      <h4>1-D Visualization with Degree 1 Polynomial</h4>
+      <p>Below are plots of the polynomial linear regression results for a 1-degree polynomial.</p>
+      <img src="Figure_1_c.png" alt="1-D Visualization with Degree 1 Polynomial (Training)" class="plot-image">
+      <img src="Figure_1_c_1.png" alt="1-D Visualization with Degree 1 Polynomial (Testing)" class="plot-image">
+      <p>The polynomial function yielded was: \( f(x) = 28.11645472 - 577.24547159x \).</p>
+      <p>It can be observed that the function is capable of following a vague trend in the data, but is unable to properly respond to high variation in the data. Not only is this evident in the testing data, but it is even noticeable in the training data. Towards the end of the dataset, the function appears to almost completely stop responding to feature data variations and simply tapers off into a steady line. It should be noted that the specific feature has a fairly weak positive correlation to the median house value (only \( 6.61290945\times 10^{-3} \)), which could affect the model's weak performance.</p>
+      <h4>1-D Visualization with Degree 5 Polynomial</h4
+      <p>Below are plots of the polynomial linear regression results for a 5-degree polynomial.</p>
+      <img src="Figure_1_c_2.png" alt="1-D Visualization with Degree 5 Polynomial (Training)" class="plot-image">
+      <img src="Figure_1_c_3.png" alt="1-D Visualization with Degree 5 Polynomial (Testing)" class="plot-image">
+      <p>The predicted values for the 5-degree polynomial are somewhat difficult to observe. Below is a zoomed-in view:</p>
+      <img src="Figure_1_c_4.png" alt="1-D Visualization with Degree 5 Polynomial (Testing Zoomed)" class="plot-image">
+      <p>The polynomial function yielded was: \( f(x) = 2.407086071 + (7.49598447\times 10^{3})x - (2.22786557\times 10^{6})x^2 + (2.22249983\times 10^{8})x^3 - (9.34276881\times 10^{9})x^4 + (1.42379728\times 10^{11})x^5 \).</p>
+      <p>Observing the plots compared to the 1-degree polynomial, the training data predictions appear to do a better job of capturing the extremes in the median house values rather than a weak trend. There is still a valley of data points (between points ~10 and ~35) that appear as constant predictions, when the actual values dip significantly below this "line".</p>
+      <p>Meanwhile, the testing data contains a few extreme predictions compared to the other plotted prediction points. The actual data points all hover from ~10 to ~50, whereas the predicted values shoot up as high as 2000. Other than these few outliers, however, the zoomed view reveals that the model has an improved fit compared to the 1-degree polynomial. It follows the actual data values more closely rather than only weakly trending in the same direction. However, the same "line" of constant predictions is observed. Looking at the actual dataset, houses 357 to 458 contain an INDUS value of 18.100. This could have skewed the weight calculations and resulted in poor performance approaching this area. It's worth noting that the value it converges on is different between the two models - the 1-degree model converges on a value above 10, while the 5-degree model converges above 50. As for the extreme jumps in predictions, it's possible that this is to do with the large weights in the polynomial function. Some of the test data may be poorly handled by the function, and because of the magnitude of the coefficients, it causes error to spike significantly without any graceful handling of unknown test cases.</p>
+      <h4>1-D Visualization with Degree 10 Polynomial</h4>
+      <img src="Figure_1_c_5.png" alt="1-D Visualization with Degree 10 Polynomial (Training)" class="plot-image">
+      <img src="Figure_1_c_6.png" alt="1-D Visualization with Degree 10 Polynomial (Testing)" class="plot-image">
+      <p>The predicted values for the 10-degree polynomial are even more difficult to observe. Below is a zoomed-in view:</p>
+      <img src="Figure_1_c_7.png" alt="1-D Visualization with Degree 10 Polynomial (Testing Zoomed)" class="plot-image">
+      <p>The polynomial function was \( (1.68832963 \times 10^{1}) + (1.52998642 \times 10^{4})x - (4.99986352 \times 10^{6})x^2 + (6.65635593 \times 10^{8})x^3 - (4.44362314 \times 10^{10})x^4 + (1.47840935 \times 10^{12})x^5 - (1.94374521 \times 10^{13})x^6 - (1.55756421 \times 10^{12})x^7 - (7.50633240 \times 10^{10})x^8 - (2.83758763 \times 10^{9})x^9 - (9.29521977 \times 10^{7})x^{10} \).</p>
+      <p>Comparing this model to the last two polynomial functions, the 10-degree polynomial shows slight improvements in its fit, but not by much compared to the 5-degree polynomial. In the training data, there is a stretch of data points from approximately points 14 to 35 where the INDUS value remains at 8.140. This seems to impact the model's predictions significantly across all degrees in the training data - it's not able to better fit the actual values due to this limitation in the feature values.</p>
+      <p>Looking at the testing data, the same extreme predictions are observed at approximately the same spots as in the 5-degree polynomial. These are significantly worse, spiking as low as past -4000 and -8000. This makes sense, given how the weights have become even larger than before. Zooming in on where the actual median house values lie, it is clear that the model is overfitted. The high degree of the polynomial function means that the model has trained to match the noise of the first 100 data points closely. The constant predictions from data point ~250 to about the end of the dataset have diverged to a negative (nonsense) value. Even zooming in more closely on the more reasonable prediction region shows little improvement over the 5-degree polynomial. The weights are simply too large and overconstrained on the training data to handle this new testing data gracefully.</p>
+      <img src="Figure_1_c_8.png" alt="1-D Visualization with Degree 10 Polynomial (Testing Zoomed Further)" class="plot-image"> 
+      <p>Below is the modified Python code for implementing and plotting the different degree polynomials for a single feature. The variable `polynomial_degree` is simply changed to test different degrees.</p>
+      <div class="code-editor">
+        <div class="editor-header">
+          <span class="editor-title">q1c_polynomialregression.py - Notepad</span>
+        </div>
+        <div class="editor-content">
+          <pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+import pandas as pd
+
+def read_data(file_path, prediction_idx):
+    data = pd.read_csv(file_path, sep=r'\s+')
+    training_data = data.iloc[:100,2].values
+    testing_data = data.iloc[100:,2].values
+
+    # Added normalization step
+    train_sum = np.sum(training_data, axis=0)
+    training_data = training_data / train_sum
+    testing_data = testing_data / train_sum 
+
+    Y_train = data.iloc[:100, prediction_idx].values
+    Y_test = data.iloc[100:, prediction_idx].values
+    return Y_test, Y_train, training_data, testing_data
+
+def build_phi(data, n, prediction_idx):
+    K = data.shape[0]
+    # M = data.shape[1]
+    columns = [np.ones(K)]
+    # for i in range(0, M):
+    for j in range(1, n+1):
+        columns.append(data ** j)
+    Phi = np.stack(columns).T # K x (1 + num_features*n)
+    return Phi
+
+def main():
+    polynomial_degree = 10
+    prediction_idx = 13
+    Y_test, Y_train, train_data, test_data = read_data('C:\\develop\\therresa\\therresa.github.io\\SYDE572\\assignments\\assn2\\housing.data', prediction_idx)
+
+    train_error = []
+    test_error = []
+
+    for i in range(1,polynomial_degree + 1):
+        Phi_train = build_phi(train_data, i, prediction_idx)
+        w = np.linalg.pinv(Phi_train) @ Y_train
+
+        Y_pred_train = Phi_train @ w
+        # train_error.append(np.sqrt(np.mean((Y_train - Y_pred_train) ** 2)))
+
+        Phi_test = build_phi(test_data, i, prediction_idx)
+        Y_pred_test = Phi_test @ w
+        # test_error.append(np.sqrt(np.mean((Y_test - Y_pred_test) ** 2)))
+
+    plt.plot(range(0, Y_pred_train.shape[0]), Y_pred_train, linestyle='--', marker='o', color='b', label='Housing Predictions (Training)')
+    plt.plot(range(0, Y_train.shape[0]), Y_train, linestyle='--', marker='o', color='g', label='Actual Housing Values (Training)')
+
+    # for i in range(1, polynomial_degree + 1):
+    #     plt.annotate(f'{train_error[i-1]:.2f}', xy=(i, train_error[i-1]), textcoords='offset points', xytext=(0,10), ha='center')
+    #     plt.annotate(f'{test_error[i-1]:.2f}', xy=(i, test_error[i-1]), textcoords='offset points', xytext=(0,-15), ha='center')
+        
+    plt.xlabel('House Data Point')
+    plt.ylabel('Median House Value (Normalized)')
+    plt.legend()
+    plt.title('Training Data Predictions vs Actual Values')
+    plt.show()
+
+    plt.plot(range(0, Y_pred_test.shape[0]), Y_pred_test, linestyle='--', marker='o', color='g', label='Housing Predictions (Testing)')
+    plt.plot(range(1, Y_test.shape[0] + 1), Y_test, linestyle='--', marker='s', color='r', label='Actual Housing Values (Testing)')
+    plt.xlabel('House Data Point')
+    plt.ylabel('Median House Value (Normalized)')
+    plt.legend()
+    plt.title('Testing Data Predictions vs Actual Values')
+    plt.show()
+
+if __name__ == "__main__":
+    main()
+          </code></pre>
+        </div>
+    </div>
+    <h3>Implementing L2-Regularized Regression with 10-Fold Cross-Validation (1d)</h3>
+    <p>As observed in the previous parts, some of the features are so highly-correlated that a unique regression plane could not be found and caused singularity issues. In order to circumvent this, we can use L2 Regularization, or Ridge Regression. To implement L2-regularized regression, I modify the weight calculation to include a hyperparameter \(\lambda\). The new weight calculation is given by:</p>
+    <p>\[ \mathbf{w} = (\Phi^T \Phi + \lambda I)^{-1} \Phi^T \mathbf{y} \]</p>
+    <p>Something to note is that this formula is slightly different from the formula provided in the lecture notes. This is to do with the dimensions of the matrices involved. When multiplying \( \Phi \Phi^T  \), the dimensions of the resulting matrix are as follows:</p>
+    <p>\[ \Phi \Phi^T = (K \times (N + 1)) ((N + 1) \times K) = (K \times K) \]</p>
+    <p>In other words, this results in a \( (100 \times 100) \) matrix, which will not multiply with the median house value vector \( \mathbf{y} \).</p>
+    <p>Rather than using the formula as given, modifying it as shown previously will result in a \( (N + 1) \times (N + 1) \) matrix. This will multiply cleanly with the \( \Phi^T \) matrix and \( \mathbf{y} \) to produce a \( N + 1 \) vector of weights.</p>
+    <p>This modification to the weight formula will persist throughout the rest of the relevant calculations.</p>
+    <p>As specified in the question, \(\lambda\) can be tuned using K-fold cross-validation. For this case, 10-fold cross-validation has been specified. This is fairly straightforward to implement in code. By incrementing through sets of 10 data values (for both the feature data and median house values) and rebuilding \( \Phi \) and \( \mathbf{w} \) each time, we can evaluate the performance of different \(\lambda\) values for every possible fold. The RMS error is stored for each fold. After iterating through all folds for each \( \lambda \), the average validation error (average of all RMS errors for each \( \lambda \)) is calculated. Below is the plotted relationship between the selected lambda values and their corresponding mean squared error across cross-validation.</p>
+    <img src="Figure_1_d.png" alt="10-Fold Cross-Validation for Lambda Selection" class="plot-image">
+    <p>While not pictured, the average validation error for a \(\lambda\) value of 0 is approximately 395823.7099579107.</p>
+    <p>On reviewing the results, it seems like the lowest average validation error is when \( \lambda \) is around \( 10^{-2} \). After this point, the error gradually begins to decrease. \( 10^{-1} \) is only 0.003 greater, and \( 10^{0} \) is slightly greater by slightly over a tenth. After this point, error sharply increases, which indicates underfitting. It seems that overly shrinking down the weights rather than attempting to fit to the training data results in higher average validation error. Of course, compared to the error for \(\lambda = 0\), the regularized version at any of the \( \lambda \) values is a massive improvement.</p>
+    <p>Overall, the recommendation seems to be to set \(\lambda\) to around \( 10^{-2} \).</p>
+
+    <div class="code-editor">
+      <div class="editor-header">
+        <span class="editor-title">q1d_polynomialregression.py - Notepad</span>
+      </div>
+      <div class="editor-content">
+        <pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+import pandas as pd
+
+def read_data(file_path, prediction_idx):
+    data = pd.read_csv(file_path, sep=r'\s+')
+    training_data = data.iloc[:100,2].values
+    testing_data = data.iloc[100:,2].values
+
+    train_sum = np.sum(training_data, axis=0)
+    training_data = training_data / train_sum
+
+    Y_train = data.iloc[:100, prediction_idx].values
+    return Y_train, training_data
+
+def build_phi(data, n, prediction_idx):
+    K = data.shape[0]
+    columns = [np.ones(K)]
+    for j in range(1, n+1):
+        columns.append(data ** j)
+    Phi = np.stack(columns).T # K x (1 + num_features*n)
+    return Phi
+
+def main():
+    polynomial_degree = 8
+    K_fold = 10
+    lambda_val = [0, 0.01, 0.1, 1, 10, 100, 1000]
+    prediction_idx = 13
+    Y_train, train_data = read_data('C:\\develop\\therresa\\therresa.github.io\\SYDE572\\assignments\\assn2\\housing.data', prediction_idx)
+
+    avg_validation_err = []
+
+    for i in range(len(lambda_val)):
+        rms_validation_err = []
+        for j in range(K_fold):
+            start = j * train_data.shape[0] // K_fold
+            end = (j + 1) * train_data.shape[0] // K_fold
+
+            training_set = train_data[start:end]
+            Y_set = Y_train[start:end]
+
+            validation_set = np.concatenate((train_data[:start], train_data[end:]), axis=0)
+            Y_validation = np.concatenate((Y_train[:start], Y_train[end:]), axis=0)
+
+            Phi_train = build_phi(training_set, polynomial_degree, prediction_idx)
+            w = np.linalg.inv(Phi_train.T @ Phi_train + lambda_val[i] * np.eye(Phi_train.shape[1])) @ Phi_train.T @ Y_set
+
+            Phi_val = build_phi(validation_set, polynomial_degree, prediction_idx)
+            Y_validation_pred = Phi_val @ w
+            rms_validation_err.append(np.sqrt(np.mean((Y_validation - Y_validation_pred) ** 2)))
+
+        avg_validation_err.append(np.mean(rms_validation_err))
+
+    plt.semilogx(lambda_val, avg_validation_err, marker='o', label=f'λ')
+    for (i, error) in enumerate(avg_validation_err):
+        plt.annotate(f'{error:.3f}', xy=(lambda_val[i], error), textcoords='offset points', xytext=(0,10), ha='center')
+    plt.xlabel('Lambda Value')
+    plt.ylabel('Mean Squared Error')
+    plt.title('L2-Regularization Lambda Value vs Mean Squared Error (10-Fold Cross-Validation)')
+    plt.legend()
+    plt.show()
+        # test_error.append(np.sqrt(np.mean((Y_test - Y_pred_test) ** 2)))
+
+if __name__ == "__main__":
+    main()
+  </code></pre>
+    </div>
+      </div>
+    <h2>Part 2: Gaussian Basis Function</h2>
+    <h3>Code Implementation (2e)</h3>
+    <p>Much of the implementation for this linear regression model remains the same, except for how \( \Phi \) is constructed. This mainly involves using the Gaussian basis function formula:</p>
+    <p>\[ \phi_k(x) = \exp\left(a\|x - c_k\|^2\right) \]</p>
+    <p>where \( a \) is a constant representing the variance (or width) of the Gaussian function and \( c_k \) is the center of the \( k \)-th Gaussian function.</p>
+    <p>In the polynomial case, the columns of the \( \Phi \) matrix corresponded to its basis functions, \( 1, x, x^2, \ldots, x^n \), and for multiple different features, additional \( x_k \) functions (and thereby additional columns, for each of the corresponding degrees) are appended.</p>
+    <p>For the Gaussian case, rather than specifying a polynomial degree, a number of basis functions is selected. This can be done by choosing a number of centers \( c_k \) within the training data domain. These centers determine the locations of each Gaussian basis function, and are further defined by the variance \( a \). The centers themselves are simply the rows of the training data, or in other words, an individual data point spanning all 13 features. As the assignment specifies, the indices of the training data rows selected for centers were randomized and the number of centers corresponded to the specified \( K \) basis function numbers (5, 15, 25, ..., 95). For \( a \), a generic value of -1 was selected. Since the normalization was kept from the previous polynomial regression code (and normalization is good pre-processing for more performant results), it was decided that -1 would be a reasonable number reflective of the spread of values in the training data. Additionally, the negative was to ensure that the Gaussian functions were the correct shape (i.e, peaking at the center and decaying to 0 as distance from the center increases).</p>
+    <p>Once the centers are selected, the \( \Phi \) matrix is built by iterating through each center (a vector of \( K \) feature values) and taking the norm of the difference between the data matrix (a matrix of \( M \) samples by \( K \) features). NumPy is able to perform the subtraction of a matrix by a vector efficiently under the hood - no matrix traversal and restacking required. The center is subtracted from each row of the data matrix. Then, given a matrix of differences, the norm function sums all squared differences across each row and takes the square root. This results in a vector of 100 norms. Then, the norm vector can be plugged into the Gaussian basis function formula and is appended, stacked, and transposed to create a \( K \times (1 + M) \) matrix.</p>
+    <p>As previously, this \( \Phi \) matrix is then inverted and matrix multplied with the training data to produce the weights vector, \( \mathrm{w} \). Again as previously, using \( \Phi \) multiplied by \( \mathrm{w} \) yields the predicted median house values. The same weights are then used with the recalculated \( \Phi \) (using the testing data instead). Comparisons of the RMS errors for both datasets are shown below.</p>
+    <img src="Figure_2.png" alt="Gaussian Basis Function Regression Plot" class="plot-image"></p>
+    <p>This plot depicts reasonable relationships between the testing and training errors versus their corresponding number of basis functions. For the training data, as more basis functions are introduced, the closer the fit becomes with the training data. More basis functions therefore means decreased error compared against the training data.</p>
+    <p>Inversely, because more and more basis functions without any kind of regularization are added, the model begins to overfit rapidly. Despite initial optimistic results, the model's error begins to grow. Weights also grow massively, in the order of \( 10^{10} \), \( 10^{11} \), and even \( 10^{12} \). Without any regularization, overfit takes over and there is no way for the model to gracefully generalize to unseen data at high numbers of basis functions.</p>
+    <div class="code-editor">
+      <div class="editor-header">
+        <span class="editor-title">q2_gaussianregression.py - Notepad</span>
+      </div>
+      <div class="editor-content">
+        <pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+import pandas as pd
+
+CHAS_IDX = 3 # This feature only has values 1 or 0 - no need to normalize
+
+def read_data(file_path, prediction_idx):
+    data = pd.read_csv(file_path, sep=r'\s+')
+    training_data = np.delete(data.iloc[0:100].values, prediction_idx, axis=1)
+    testing_data = np.delete(data.iloc[100:].values, prediction_idx, axis=1)
+
+    # Added normalization step
+    for i in range(training_data.shape[1]):
+        if i == CHAS_IDX:
+            continue
+        train_sum = np.sum(training_data[:, i], axis=0)
+        training_data[:, i] = training_data[:, i] / train_sum
+        testing_data[:, i] = testing_data[:, i] / train_sum
+
+    Y_train = data.iloc[:100, prediction_idx].values
+    Y_test = data.iloc[100:, prediction_idx].values
+    return Y_test, Y_train, training_data, testing_data
+
+def build_gaussian_phi(data, centers):
+    a = -1.0
+    K = data.shape[0]
+    columns = [np.ones(K)]
+    # Distance from each data point to each center
+    for center in centers:
+        distance = np.linalg.norm(data - center, axis=1)
+        # Apply basis formula
+        columns.append(np.exp(a * (distance ** 2)))
+    Phi = np.stack(columns).T # K x (1 + num_features*n)
+    return Phi
+
+def main():
+    prediction_idx = 13
+    basis_funcs = list(range(5, 100, 10))
+    Y_test, Y_train, train_data, test_data = read_data('C:\\develop\\therresa\\therresa.github.io\\SYDE572\\assignments\\assn2\\housing.data', prediction_idx)
+
+    train_error = []
+    test_error = []
+    train_indices = np.random.permutation(100)
+
+    for i in basis_funcs:
+        center_idx = train_indices[:i]
+        centers = train_data[center_idx]
+
+        Phi_train = build_gaussian_phi(train_data, centers)
+        w = np.linalg.pinv(Phi_train) @ Y_train
+
+        Y_pred_train = Phi_train @ w
+        train_error.append(np.sqrt(np.mean((Y_train - Y_pred_train) ** 2)))
+
+        Phi_test = build_gaussian_phi(test_data, centers)
+        Y_pred_test = Phi_test @ w
+        test_error.append(np.sqrt(np.mean((Y_test - Y_pred_test) ** 2)))
+
+    plt.plot(basis_funcs, train_error, linestyle='--', marker='o', color='b', label='Train Error')
+    plt.plot(basis_funcs, test_error, linestyle='--', marker='s', color='r', label='Test Error')
+
+    for i in range(len(basis_funcs)):
+        plt.annotate(f'{train_error[i]:.2f}', xy=(basis_funcs[i], train_error[i]), textcoords='offset points', xytext=(0,10), ha='center')
+        plt.annotate(f'{test_error[i]:.2f}', xy=(basis_funcs[i], test_error[i]), textcoords='offset points', xytext=(0,-15), ha='center')
+            
+    plt.xlabel('Number of Basis Functions (Centers)')
+    plt.ylabel('Root Mean Square Error')
+    plt.yscale('log')
+    plt.legend()
+    plt.title('Train and Test Error vs Number of Basis Functions')
+    plt.show()
+
+if __name__ == "__main__":
+    main()
+    </code></pre>
+    </div>
+  </div>
+  <h3>Implementing L2-Regularized Regression with 10-Fold Cross-Validation (2f)</h3>
+  <p>Implementing regularization with 10-fold cross-validation proved to be straightforward as it largely followed the implementation used for the polynomial regression. The weight \( \mathrm{w} \) is computed using the same regularized formula \( \mathbf{w} = (\Phi \Phi^T + \lambda I)^{-1} \Phi \mathbf{y} \).  </p>
+  <img src="Figure_2_1.png" alt="10-Fold Cross-Validation for Lambda Selection (Gaussian Basis Functions)" class="plot-image">
+  <p>While not visible on the plot, the average validation error when \(\lambda = 0\) is approximately 5573.7616782704845.</p>
+  <p>Compared to the L2-regularized polynomial regression, the average validation error takes much longer to increase by more than a few tenths. While the spike may seem aggressive at \( 10^3 \), this is mainly due to the scaling of the plot. In the polynomial regression, the average validation error nearly doubles to 12.663 at \( 10^1 \). Meanwhile, the average validation error remains consistent within a few tenths and only doubles at \( 10^3 \). This is indicative of increased stability thanks to the Gaussian basis functions (this same stability is also why the average validation error at \( \lambda = 0\) is so much lower for the Gaussian than the polynomial case). However, at \( 10^4 \), it appears to exhibit the beginnings of overfit.</p>
+  <p>Looking over the plot, it seems that \( \lambda = 10^{-1}\) is the best value for regularization. It produces the lowest average validation error. However, any of these values are extremely performant compared to the model without any regularization. Comparing this regularized Gaussian model to the regularized polynomial, these results seem less prone to overfit and can (while not optimal) handle even higher values of \( \lambda \).</p>
+
+  <div class="code-editor">
+      <div class="editor-header">
+        <span class="editor-title">q2f_gaussianregression.py - Notepad</span>
+      </div>
+      <div class="editor-content">
+        <pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+import pandas as pd
+
+CHAS_IDX = 3 # This feature only has values 1 or 0 - no need to normalize
+
+def read_data(file_path, prediction_idx):
+    data = pd.read_csv(file_path, sep=r'\s+')
+    training_data = np.delete(data.iloc[0:100].values, prediction_idx, axis=1)
+    testing_data = np.delete(data.iloc[100:].values, prediction_idx, axis=1)
+
+    # Added normalization step
+    for i in range(training_data.shape[1]):
+        if i == CHAS_IDX:
+            continue
+        train_sum = np.sum(training_data[:, i], axis=0)
+        training_data[:, i] = training_data[:, i] / train_sum
+        testing_data[:, i] = testing_data[:, i] / train_sum
+
+    Y_train = data.iloc[:100, prediction_idx].values
+    Y_test = data.iloc[100:, prediction_idx].values
+    return Y_test, Y_train, training_data, testing_data
+
+def build_gaussian_phi(data, centers):
+    a = -1.0
+    K = data.shape[0]
+    columns = [np.ones(K)]
+    # Distance from each data point to each center
+    for center in centers:
+        distance = np.linalg.norm(data - center, axis=1)
+        # Apply basis formula
+        columns.append(np.exp(a * (distance ** 2)))
+    Phi = np.stack(columns).T # K x (1 + num_features*n)
+    return Phi
+
+def main():
+    prediction_idx = 13
+    lambda_val = [0, 0.01, 0.1, 1, 10, 100, 1000]
+    k_fold = 10
+    basis_num = 90
+    Y_test, Y_train, train_data, test_data = read_data('C:\\develop\\therresa\\therresa.github.io\\SYDE572\\assignments\\assn2\\housing.data', prediction_idx)
+
+    # train_error = []
+    # test_error = []
+    train_indices = np.random.permutation(100)
+    avg_validation_err = []
+
+    center_idx = train_indices[:basis_num]
+    centers = train_data[center_idx]
+
+    for i in range(len(lambda_val)):
+        rms_validation_err = []
+        for j in range(k_fold):
+            start = j * train_data.shape[0] // k_fold
+            end = (j + 1) * train_data.shape[0] // k_fold
+
+            training_set = train_data[start:end]
+            Y_set = Y_train[start:end]
+
+            validation_set = np.concatenate((train_data[:start], train_data[end:]), axis=0)
+            Y_validation = np.concatenate((Y_train[:start], Y_train[end:]), axis=0)
+
+            Phi_train = build_gaussian_phi(training_set, centers)
+            w = np.linalg.inv(Phi_train.T @ Phi_train + lambda_val[i] * np.eye(Phi_train.shape[1])) @ Phi_train.T @ Y_set
+
+            Phi_val = build_gaussian_phi(validation_set, centers)
+            Y_validation_pred = Phi_val @ w
+
+            rms_validation_err.append(np.sqrt(np.mean((Y_validation - Y_validation_pred) ** 2)))
+
+        avg_validation_err.append(np.mean(rms_validation_err))
+
+    plt.semilogx(lambda_val, avg_validation_err, marker='o', label=f'λ')
+    for (i, error) in enumerate(avg_validation_err):
+        plt.annotate(f'{error:.3f}', xy=(lambda_val[i], error), textcoords='offset points', xytext=(0,10), ha='center')
+    plt.xlabel('Lambda Value')
+    plt.ylabel('Mean Squared Error')
+    plt.title('L2-Regularization Lambda Value vs Mean Squared Error (10-Fold Cross-Validation)')
+    plt.legend()
+    plt.show()
+
+if __name__ == "__main__":
+    main()
+    </code></pre>
+    </div>
+  </div>
+</div>
+
+<div class="main-content"  style="margin-top: 20px;">
+  <div class="window-titlebar">
+    <span class="title-text">File Explorer – Python Scripts</span>
+  </div>
+    <div class="explorer-addressbar">
+        <span>Address:</span>
+        <div class="address-box">C:\SYDE572\Assignment2\Scripts</div>
+      </div>
+      <div class="explorer-body">
+        <h2>Download Source Code</h2>
+        <p class="instruction">Click any of the files below to download the corresponding Python script:</p>
+        <div class="file-grid">
+          <a href="q1-polynomialregression.py" download class="file-item">
+            <div class="py-file-icon">
+              <div class="code-line"></div>
+              <div class="code-line"></div>
+              <div class="code-line"></div>
+            </div>
+            <span class="file-name">q1-polynomialregression.py</span>
+          </a>
+          <a href="q1c-polynomialregression.py" download class="file-item">
+            <div class="py-file-icon">
+              <div class="code-line"></div>
+              <div class="code-line"></div>
+              <div class="code-line"></div>
+            </div>
+            <span class="file-name">q1c-polynomialregression.py</span>
+          </a>
+          <a href="q1d-polynomialregression.py" download class="file-item">
+            <div class="py-file-icon">
+              <div class="code-line"></div>
+              <div class="code-line"></div>
+              <div class="code-line"></div>
+            </div>
+            <span class="file-name">q1d-polynomialregression.py</span>
+          </a>
+        </div>
+      </div>
+    </div>
+</div>
+</body>
+</html>
