@@ -9,10 +9,10 @@ def read_data(file_path, prediction_idx):
     training_data = np.delete(data.iloc[0:100].values, prediction_idx, axis=1)
     testing_data = np.delete(data.iloc[100:].values, prediction_idx, axis=1)
 
-    # Added normalization step
+    # Added normalization step  
     for i in range(training_data.shape[1]):
         if i == CHAS_IDX:
-            continue
+            print(training_data[:, i])
         train_sum = np.sum(training_data[:, i], axis=0)
         training_data[:, i] = training_data[:, i] / train_sum
         testing_data[:, i] = testing_data[:, i] / train_sum
