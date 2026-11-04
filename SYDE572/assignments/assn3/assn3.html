@@ -122,6 +122,11 @@
       <p>\[ \text{Error} = ||(3, 3) - \hat{x}||_2 = ||(3, 3) - (3, 3)||_2 = 0 \]</p>
       <p>This is an interesting result. If the reconstruction error is zero, this means that this point lies perfectly on the PC axis. It is captured perfectly despite the loss of dimensions.</p>
 
+      <p>Below are the handwritten calculations for Part 1.</p>
+      <iframe class="pdf-iframe" src="SYDE572 assn3.pdf">
+          This browser does not support inline PDFs. Please download the PDF to view it: 
+          <a href="SYDE572 assn3.pdf">Download PDF</a>.
+      </iframe>
       <h2>Part 2: Data Visualization</h2>
       <p>Marginalizing the data along different feature axes produce various results. Below are three different marginalizations of three different dimensions.</p>
       <h3>1-D Marginalization</h3>
@@ -355,6 +360,9 @@ if __name__ == "__main__":
     <h3>ISOMAP with 3 Coordinates, 3-NN</h3>
     <img src="Figure_5-nc3.png" alt="ISOMAP 3-D" class="plot-image">
     <img src="Figure_5-nc3-1.png" alt="ISOMAP 3-D Rotated" class="plot-image">
+
+    <p>In terms of data classification, ISOMAP does an impressive job clustering the three Iris classes. While in 1-D, the PCA and ISOMAP visualizations are nearly identical, the 2-D visualization shows (with a few notable outliers) more distinct clustering than its PCA counterpart. Iris-setosa is tightly clustered in the bottom-left corner, while Iris-versicolor and Iris-virginica appear to "branch off" in different directions (bottom-right and top-middle, respectively). There's still enough overlap between the two that it isn't as separated as Iris-setosa is, so it might not be easy to distinguish the boundary between Iris-virginica and Iris-versicolor. This improvement is even more pronounced when observing the 3-D visualization. The "branching off" of the different Iris classes become clearer, again with some overlap in Iris-virginica and Iris-versicolor. However, this seems to be the dimension in which ISOMAP has the most distinction over PCA.</p>
+    <p>Looking at the two algorithms from a data classification perspective, it seems as though ISOMAP is the preferred algorithm.</p>
   </div>
 
   <div class="main-content"  style="margin-top: 20px;">
@@ -363,51 +371,35 @@ if __name__ == "__main__":
     </div>
       <div class="explorer-addressbar">
           <span>Address:</span>
-          <div class="address-box">C:\SYDE572\Assignment2\Scripts</div>
+          <div class="address-box">C:\SYDE572\Assignment3\Scripts</div>
         </div>
         <div class="explorer-body">
           <h2>Download Source Code</h2>
           <p class="instruction">Click any of the files below to download the corresponding Python script:</p>
           <div class="file-grid">
-            <a href="q1-polynomialregression.py" download class="file-item">
+            <a href="q2-visualization.py" download class="file-item">
               <div class="py-file-icon">
                 <div class="code-line"></div>
                 <div class="code-line"></div>
                 <div class="code-line"></div>
               </div>
-              <span class="file-name">q1-polynomialregression.py</span>
+              <span class="file-name">q2-visualization.py</span>
             </a>
-            <a href="q1c-polynomialregression.py" download class="file-item">
+            <a href="q3-pca.py" download class="file-item">
               <div class="py-file-icon">
                 <div class="code-line"></div>
                 <div class="code-line"></div>
                 <div class="code-line"></div>
               </div>
-              <span class="file-name">q1c-polynomialregression.py</span>
+              <span class="file-name">q3-pca.py</span>
             </a>
-            <a href="q1d-polynomialregression.py" download class="file-item">
+            <a href="q5-isomap.py" download class="file-item">
               <div class="py-file-icon">
                 <div class="code-line"></div>
                 <div class="code-line"></div>
                 <div class="code-line"></div>
               </div>
-              <span class="file-name">q1d-polynomialregression.py</span>
-            </a>
-            <a href="q2-gaussianregression.py" download class="file-item">
-              <div class="py-file-icon">
-                <div class="code-line"></div>
-                <div class="code-line"></div>
-                <div class="code-line"></div>
-              </div>
-              <span class="file-name">q2-gaussianregression.py</span>
-            </a>
-            <a href="q2f-gaussianregression.py" download class="file-item">
-              <div class="py-file-icon">
-                <div class="code-line"></div>
-                <div class="code-line"></div>
-                <div class="code-line"></div>
-              </div>
-              <span class="file-name">q2f-gaussianregression.py</span>
+              <span class="file-name">q5-isomap.py</span>
             </a>
           </div>
         </div>
