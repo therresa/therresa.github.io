@@ -72,23 +72,27 @@
       <p>The covariance matrix must first be calculated using the formula:</p>
       <p>\[ C = E[x_i x_i^T] - E[m_x m_x^T] \]</p>
       <p>Where \(m_x\) is the mean vector of the data, and \(x_i\) represents each data point.</p>
+
       <p>First, the mean vector is calculated by summing each data point and dividing by the number of points.</p>
       <p>\[ m_x = \frac{1}{5} \begin{bmatrix} 0 \\ 5 \end{bmatrix} = \begin{bmatrix} 0 \\ 1 \end{bmatrix} \]</p>
       <p>Then, \( x_i x_i^T \) is calculated for each data point and summed.</p>
       <p>\[ E[x_i x_i^T] = \frac{1}{5} \begin{bmatrix} 10 & 10 \\ 10 & 15 \end{bmatrix} = \begin{bmatrix} 2 & 2 \\ 2 & 3 \end{bmatrix} \]</p>
       <p>Finally, \( C \) is given as: </p>
       <p>\[ C = \begin{bmatrix} 2 & 2 \\ 2 & 3 \end{bmatrix} - \begin{bmatrix} 0 \\ 1 \end{bmatrix} \begin{bmatrix} 0 & 1 \end{bmatrix} = \begin{bmatrix} 2 & 2 \\ 2 & 2 \end{bmatrix} \]</p>
+      
       <p>The eigenvectors of \( C \) can then be calculated. With the eigenvalues, \( PC_1 \) can be found. We use this relationship between \( C \) and its eigenvectors and eigenvalues:</p>
       <p>\[ Cu = \lambda u \]</p>
       <p>Plugging in \( C \) and \(\lambda\), the following equation is obtained:</p>
       <p>\[ \begin{bmatrix} 2 & 2 \\ 2 & 2 \end{bmatrix} \begin{bmatrix} u_1 \\ u_2 \end{bmatrix} = \lambda \begin{bmatrix} u_1 \\ u_2 \end{bmatrix} \]</p>
       <p>Rearranging the equation (moving all terms to the left-hand side), a modified version of the above is obtained: </p>
       <p>\[ \begin{bmatrix} 2 - \lambda & 2 \\ 2 & 2 - \lambda \end{bmatrix} \begin{bmatrix} u_1 \\ u_2 \end{bmatrix} = 0 \]</p>
+      
       <p>Taking the determinant of the resulting matrix results in the following quadratic equation: </p>
       <p>\[ (2 - \lambda)(2 - \lambda) - 4 = 0 \]</p>
       <p>\[ \lambda^2 - 4\lambda = 0 \]</p>
       <p>\[ \lambda(\lambda - 4) = 0 \]</p>
       <p>\[ \lambda = 0 \text{ or } \lambda = 4 \]</p>
+      
       <p>The 1st principal component is derived from the largest eigenvalue \( \lambda = 4 \). So, substitute \( \lambda = 4 \) for all \( \lambda \) in the original matrix.</p>
       <p>\[ \begin{bmatrix} -2 & 2 \\ 2 & -2 \end{bmatrix} \begin{bmatrix} u_1 \\ u_2 \end{bmatrix} = 0 \]</p>
       <p>A system of equations can now be formed from this matrix.</p>
@@ -98,91 +102,143 @@
       <p>Normalizing the vector yields a norm of \( ||PC_1|| = \sqrt{1^2 + 1^2} = \sqrt{2} \). This results in \( PC_1 = \frac{1}{\sqrt{2}} \begin{bmatrix} 1 \\ 1 \end{bmatrix} \), or \( PC_1 = \begin{bmatrix} \frac{1}{\sqrt{2}} \\ \frac{1}{\sqrt{2}} \end{bmatrix} \).</p>
 
       <h3>L2-Norm Reconstruction Error at (3,3) (1b)</h3>
+      <p>To calculate the L2-norm reconstruction error for any point, the basic strategy is to center the data point (subtract the vector by its mean) and find the dot product of the centralized point with the principal component. This results in a scalar value that can then be used to find the vector projection of the point onto the axis. Then, the difference between this reconstructed point and the actual point are observed.</p>
+  
+      <p>Centering the data point \((3, 3)\) using the mean vector found previously, \( m_x \):</p>
+      <p>\[ (3, 3) - m_x = (3, 3) - (0, 1) = (3, 2) \]</p>
+      <p>Then, finding the dot product of \((3, 2)\) onto \(PC_1 = \begin{bmatrix} \frac{1}{\sqrt{2}} \\ \frac{1}{\sqrt{2}} \end{bmatrix} \):</p>
+      <p>\[ z = (3, 2) \cdot PC_1 = 3 \cdot \frac{1}{\sqrt{2}} + 2 \cdot \frac{1}{\sqrt{2}} = \frac{5}{\sqrt{2}} \]</p>
+      <p>Then, the reconstructed point can be found:</p>
+      <p>\[ \hat{x} = z \cdot PC_1 = \frac{5}{\sqrt{2}} \begin{bmatrix} \frac{1}{\sqrt{2}} \\ \frac{1}{\sqrt{2}} \end{bmatrix} = (\frac{5}{2}, \frac{5}{2})\]</p>
+      <p>With this reconstructed point, the difference from the original point can be calculated:</p>
+      <p>\[ \text{Error} = ||(3, 2) - \hat{x}||_2 = ||(3, 2) - (\frac{5}{2}, \frac{5}{2})||_2 = \sqrt{(3 - \frac{5}{2})^2 + (2 - \frac{5}{2})^2} = \frac{1}{\sqrt{2}} \]</p>
+      <p>Therefore, the L2-norm reconstruction error at (3,3) is \( \frac{1}{\sqrt{2}} \).</p>
+
+      <h3>L2-Norm Reconstruction Error at (3,4) (1c)</h3>
+      <p>The same steps as in part (1b) can be applied to calculate the L2-norm reconstruction error for the new point (3,4):</p>
+      <p>\[ (3, 4) - m_x = (3, 4) - (0, 1) = (3, 3) \]</p>
+      <p>\[ z = (3, 3) \cdot PC_1 = 3 \cdot \frac{1}{\sqrt{2}} + 3 \cdot \frac{1}{\sqrt{2}} = \frac{6}{\sqrt{2}} \]</p>
+      <p>\[ \hat{x} = z \cdot PC_1 = \frac{6}{\sqrt{2}} \begin{bmatrix} \frac{1}{\sqrt{2}} \\ \frac{1}{\sqrt{2}} \end{bmatrix} = (3, 3) \]</p>
+      <p>\[ \text{Error} = ||(3, 3) - \hat{x}||_2 = ||(3, 3) - (3, 3)||_2 = 0 \]</p>
+      <p>This is an interesting result. If the reconstruction error is zero, this means that this point lies perfectly on the PC axis. It is captured perfectly despite the loss of dimensions.</p>
+
       <h2>Part 2: Data Visualization</h2>
+      <p>Marginalizing the data along different feature axes produce various results. Below are three different marginalizations of three different dimensions.</p>
+      <h3>1-D Marginalization</h3>
+      <img src="Figure_2-1d.png" alt="1-D Marginalization" class="plot-image">
+      <p>The first marginalization shows the data marginalized against the first feature axis, the sepal width. Each point is displayed with an alpha of 0.3, so some points showing mixed colours, indicating that there are multiple samples of different classes occupying the same point.</p>
+      <p>The data is not especially well-separated when marginalized this way. Iris-versicolor and Iris-virginica appear somewhat mixed on the left-hand side of the data. It appears that Iris-versicolor tends to occupy the leftmost side, and Iris-virginica occupies more of the middle, but there is too much overlap to properly make a distinction. Meanwhile, Iris-setosa appears to overlap with Iris-versicolor, but distinctly appears to occupy the right-hand side. Overall, it doesn't appear to separate the data into distinct clusters.</p>
+
+      <h3>2-D Marginalization</h3>
+      <img src="Figure_2-2d.png" alt="2-D Marginalization" class="plot-image">
+      <p>This marginalization shows the data marginalized instead against the second and third feature axes, the petal length and petal width. Similarly to the 1-D marginalization, the data is also represented with a reduced alpha of 0.3 to account for any overlap.</p>
+      <p>This separation is more distinct than what was observed in the 1-D marginalization. Petal width and length are both significantly smaller features in Iris-setosa than the other two classes. Its cluster is nicely separated from the others. However, there is still slight overlap present between Iris-versicolor and Iris-virginica in the upper-right region. Without the colouring of the classes, it likely would not be possible to interpret the difference between the two classes. So, this still has not quite achieved three neat clusters.</p>
+      
+      <h3>3-D Marginalization</h3>
+      <img src="Figure_2-3d.png" alt="3-D Marginalization" class="plot-image">
+      <img src="Figure_2-3d-2.png" alt="3-D Marginalization Rotated" class="plot-image">
+      <p>This marginalization shows the data marginalized instead against the second, third, and fourth feature axes, the petal length, petal width, and sepal length. An alpha of 0.7 is used to provide a better visualization of the overlapping points. Two views are provided to better capture the 3-D plot.</p>
+      <p>This visualization provides an additional dimension of sepal width to the previous marginalization. With this, there is a slight additional distinction between Iris-versicolor and Iris-virginica. There appears to be increased sepal width in Iris-versicolor. However, there is still enough overlap here (and still overlap in petal length/width) to not allow for three completely distinct clusters. As previously, Iris-setosa is very clearly distinct and occupies a totally different region of the 3-D plot.</p>
+
       <div class="code-editor">
         <div class="editor-header">
-          <span class="editor-title">q2_gaussianregression.py - Notepad</span>
+          <span class="editor-title">q2-visualization.py - Notepad</span>
         </div>
         <div class="editor-content">
           <pre><code class="language-python">import numpy as np
-  import matplotlib.pyplot as plt
-  import pandas as pd
+import matplotlib.pyplot as plt
+import pandas as pd
 
-  CLASS_IDX = 4
+CLASS_IDX = 4
 
-  def read_data(file_path):
-      feature_names = [
-          "Sepal Length",
-          "Sepal Width",
-          "Petal Length",
-          "Petal Width",
-          "Class"
-      ]
-      data = pd.read_csv(file_path, header=None)
-      class_data = data.iloc[:, CLASS_IDX].astype("category")
-      classes = class_data.cat.categories
-      class_data = class_data.cat.codes
-      data[CLASS_IDX] = class_data
+def read_data(file_path):
+    feature_names = [
+        "Sepal Length",
+        "Sepal Width",
+        "Petal Length",
+        "Petal Width",
+        "Class"
+    ]
+    data = pd.read_csv(file_path, header=None)
+    feature_data = data.iloc[:, :CLASS_IDX]
+    class_data = data.iloc[:, CLASS_IDX].astype("category")
+    classes = class_data.cat.categories
+    class_data = class_data.cat.codes
 
-      print(data)
+    print(data)
 
-      return data, feature_names, classes
+    return feature_data, class_data, feature_names, classes
 
-  def marginalize(axes, data, feature_names, classes):
-      if len(axes) == 1:
-          plt.scatter(data.iloc[:, axes[0]], np.zeros_like(data.iloc[:, axes[0]]), alpha=0.3)
-          plt.yticks([])
-          plt.xticks(classes if axes[0] == CLASS_IDX else None)
-          plt.xlabel(f'{feature_names[axes[0]]}')
-          plt.title(f'1-D Marginalization of {feature_names[axes[0]]}')
+def marginalize(axes, data, feature_names, class_data, classes):
+    if len(axes) == 1:
+        scatter =plt.scatter(data.iloc[:, axes[0]], np.zeros_like(data.iloc[:, axes[0]]), alpha=0.3, c=class_data, cmap='viridis')
+        plt.yticks([])
+        plt.xlabel(f'{feature_names[axes[0]]}')
+        plt.title(f'1-D Marginalization of {feature_names[axes[0]]}')
 
-      elif len(axes) == 2:
-          plt.scatter(data.iloc[:, axes[0]], data.iloc[:, axes[1]], alpha=0.3)
-          plt.xticks(classes if axes[0] == CLASS_IDX else None)
-          plt.yticks(classes if axes[1] == CLASS_IDX else None)
-          plt.xlabel(f'{feature_names[axes[0]]}')
-          plt.ylabel(f'{feature_names[axes[1]]}')
-          plt.title(f'2-D Marginalization of {feature_names[axes[0]]} and {feature_names[axes[1]]}')
+    elif len(axes) == 2:
+        scatter = plt.scatter(data.iloc[:, axes[0]], data.iloc[:, axes[1]], alpha=0.3, c=class_data, cmap='viridis')
+        plt.xlabel(f'{feature_names[axes[0]]}')
+        plt.ylabel(f'{feature_names[axes[1]]}')
+        plt.title(f'2-D Marginalization of {feature_names[axes[0]]} and {feature_names[axes[1]]}')
 
-      elif len(axes) == 3:
-          fig = plt.figure()
-          ax = fig.add_subplot(111, projection='3d')
-          scatter = ax.scatter(data.iloc[:, axes[0]], data.iloc[:, axes[1]], data.iloc[:, axes[2]], alpha=0.3)
-          ax.set_xlabel(f'{feature_names[axes[0]]}')
-          ax.set_ylabel(f'{feature_names[axes[1]]}')
-          ax.set_zlabel(f'{feature_names[axes[2]]}')
-          ax.set_title(f'3-D Marginalization of {feature_names[axes[0]]}, {feature_names[axes[1]]}, and {feature_names[axes[2]]}')
-      plt.show()
+    elif len(axes) == 3:
+        fig = plt.figure()
+        ax = fig.add_subplot(111, projection='3d')
+        scatter = ax.scatter(data.iloc[:, axes[0]], data.iloc[:, axes[1]], data.iloc[:, axes[2]], alpha=0.7, c=class_data, cmap='viridis')
+        ax.set_xlabel(f'{feature_names[axes[0]]}')
+        ax.set_ylabel(f'{feature_names[axes[1]]}')
+        ax.set_zlabel(f'{feature_names[axes[2]]}')
+        ax.set_title(f'3-D Marginalization of {feature_names[axes[0]]}, {feature_names[axes[1]]}, and {feature_names[axes[2]]}')
+    plt.legend(handles=scatter.legend_elements()[0], labels=classes)
+    plt.show()
 
-  def main():
-      data, feature_names, classes = read_data('C:\\develop\\therresa\\therresa.github.io\\SYDE572\\assignments\\assn3\\iris\\iris.data')
+def main():
+    data, class_data, feature_names, classes = read_data('C:\\develop\\therresa\\therresa.github.io\\SYDE572\\assignments\\assn3\\iris\\iris.data')
 
-      # set any combination of 1, 2, or 3 features to visualize the marginalized data
-      axes = [1]
-      marginalize(axes, data, feature_names, classes)
+    # set any combination of 1, 2, or 3 features to visualize the marginalized data
+    axes = [1]
+    marginalize(axes, data, feature_names, class_data, classes)
 
-      axes = [2,3]
-      marginalize(axes, data, feature_names, classes)
+    axes = [2,3]
+    marginalize(axes, data, feature_names, class_data, classes)
 
-      axes = [2,3,4]
-      marginalize(axes, data, feature_names, classes)
-      
-  if __name__ == "__main__":
-      main()
+    axes = [1,2,3]
+    marginalize(axes, data, feature_names, class_data, classes)
+
+if __name__ == "__main__":
+    main()
       </code></pre>
       </div>
     </div>
 
     <h2>Part 3: PCA</h2>
-    <p>[[ 0.33418606]
-    [-0.07826103]
-    [ 0.80046289]
-    [ 0.33708273]
-    [ 0.35753221]]</p>
+    <h3>Marginalization on the 1st Principal Component</h3>
+    <p>Performing PCA with an n-component value of 1 results in the following PCA axis:</p>
+    <p>\[ PC_1 = \begin{bmatrix} 0.33418606 \\ -0.07826103 \\ 0.80046289 \\ 0.33708273 \\ 0.35753221 \end{bmatrix} \]</p>
+    <img src="Figure_3-pc1.png" alt="PCA 1-D" class="plot-image">
+
+    <h3>Marginalization on the Top 2 Principal Components</h3>
+    <p>Performing PCA with an n-component value of 2 results in the following PCA axes:</p>
+    [[ 0.36158968  0.65653988]
+ [-0.08226889  0.72971237]
+ [ 0.85657211 -0.1757674 ]
+ [ 0.35884393 -0.07470647]]
+    <p>\[ PC_1 = \begin{bmatrix} 0.36158968 \\ -0.08226889 \\ 0.85657211 \\ 0.35884393 \end{bmatrix} \]</p>
+    <p>\[ PC_2 = \begin{bmatrix} 0.65653988 \\ 0.72971237 \\ -0.1757674 \\ -0.07470647 \end{bmatrix} \]</p>
+    
+    <h3>Marginalization on the Top 3 Principal Components</h3>
+    <p>Performing PCA with an n-component value of 3 results in the following PCA axes:</p>
+    <p>\[ PC_1 = \begin{bmatrix} 0.36158968 \\ -0.08226889 \\ 0.85657211 \\ 0.35884393 \end{bmatrix} \]</p>
+    <p>\[ PC_2 = \begin{bmatrix} 0.65653988 \\ 0.72971237 \\ -0.1757674 \\ -0.07470647 \end{bmatrix} \]</p>
+    <p>\[ PC_3 = \begin{bmatrix} -0.58099728 \\ 0.59641809 \\ 0.07252408 \\ 0.54906091 \end{bmatrix} \]</p>
+    <img src="Figure_3-pc2.png" alt="PCA 2-D" class="plot-image">
+    <img src="Figure_3-pc3.png" alt="PCA 3-D" class="plot-image">
+    <img src="Figure_3-pc3-1.png" alt="PCA 3-D Rotated" class="plot-image">
 
     <div class="code-editor">
         <div class="editor-header">
-          <span class="editor-title">q2_gaussianregression.py - Notepad</span>
+          <span class="editor-title">q3-pca.py - Notepad</span>
         </div>
         <div class="editor-content">
           <pre><code class="language-python">import numpy as np
@@ -255,7 +311,50 @@ if __name__ == "__main__":
     </div>
 
     <h2>Part 4: Data Compression</h2>
+    <h3>Explained Variance in 2-D Representation (4a)</h3>
+    <p>The total variance captured by the principal components should try to encapsulate as much of the original data's total variance as possible. Of course, this isn't possible given that PCA collapses dimensions of the data into a lower-dimensional space. A ratio can be given to show how much of the total variance is explained by the principal components.</p>
+    <p>\[ \text{Explained Variance Ratio} = \frac{\text{Total Explained Variance}}{\text{Total Variance of Data Matrix}} \]</p>
+    <p>The total explained variance is given by the sum of the eigenvalues of the covariance matrix: \( \sum_{i=1}^k \lambda_i \) where \( k \) is the number of principal components.</p>
+    <p>Meanwhile, the total variance of the data matrix \( X \) is given by the sum of the diagonal elements of the covariance matrix, or all \( (i,i) \) elements where \( i = 1, \ldots, n \), divided by \( n -1 \) (assuming the dataset is just a sample). In other words, it is the trace of the covariance matrix.</p>
+    <p>The covariance matrix itself, once centered (as in, no more \( E[m_x m_x^T] \) term), is essentially \( XX^T \). This means that the total variance is given by \( \text{tr}(XX^T) \).</p>
+    <p>\( \text{tr}(XX^T) \) is linked to the Frobenius norm, in that the squared Frobenius norm of \( X \) is equal to \( \text{tr}(XX^T) \).</p>
+    <p>So, the connection between the Frobenius norm and the total variance of the data matrix is established:</p>
+    <p>\[ \text{Explained Variance Ratio} = \frac{\sum_{i=1}^k \lambda_i}{\frac{1}{n-1}||X||_F^2} \]</p>
+    <p>To find how much variance is explained by a two-dimensional representation as asked in the question, the explained variance ratio becomes:</p>
+    <p>\[ \text{Explained Variance Ratio} = \frac{\lambda_1 + \lambda_2}{\frac{1}{n-1}||X||_F^2} \]</p>
+    <p>Implementing this in NumPy yields a total explained variance ratio of 0.9776. In other words, the variances in both axes are about 97.76% explainable by only the first two principal components.</p>
+    <div class="code-editor">
+        <div class="editor-content">
+          <pre><code class="language-python">eigenvalues = pca.explained_variance_
+    total_pca_variance = np.sum(eigenvalues)
+    total_data_variance = np.sum(np.trace(np.cov(data, rowvar=False)))
+    variance_explained = total_pca_variance / total_data_variance if total_data_variance != 0 else 0
+      </code></pre>
+      </div>
+    </div>
+    <br>
+    <p>Note that the sum of the eigenvalues does not contain the scaling factor \( \frac{1}{n-1} \). This is because scikit-learn's PCA implementation already calculates the eigenvectors using SVD.</p>
+    <p>While this can be done in NumPy, it is also possible to use the explained_variance_ratio_ attribute in scikit-learn's PCA implementation, which is essentially accomplishing the same under the hood. Similarly, the resulting variances (for each axis) are \( [0.92461621, 0.05301557] \), which combine for a total of 0.9776, or 97.76%. This perfectly matches with the result of the NumPy implementation.</p>
+    <div class="code-editor">
+        <div class="editor-content">
+          <pre><code class="language-python">explained_variance_ratio = pca.explained_variance_ratio_
+      </code></pre>
+      </div>
+    </div>
+
+    <h3>50% Variance in Data (4b)</h3>
+    <p>Since it has already been observed that two PCs can produce an explained variance ratio of 97.76% and there is only one less PC available (for a 1-D representation), a single PC must be sufficient for at least 50% variance. Indeed, when providing a component value of 1 to the PCA functions and computing the explained variance using the method above, a single PC provides 92.46% of the explained variance.</p>
+    
     <h2>Part 5: Non-Linear Components</h2>
+    <h3>ISOMAP with 1 Coordinate, 3-NN</h3>
+    <img src="Figure_5-nc1.png" alt="ISOMAP 1-D" class="plot-image">
+
+    <h3>ISOMAP with 2 Coordinates, 3-NN</h3>
+    <img src="Figure_5-nc2.png" alt="ISOMAP 2-D" class="plot-image">
+
+    <h3>ISOMAP with 3 Coordinates, 3-NN</h3>
+    <img src="Figure_5-nc3.png" alt="ISOMAP 3-D" class="plot-image">
+    <img src="Figure_5-nc3-1.png" alt="ISOMAP 3-D Rotated" class="plot-image">
   </div>
 
   <div class="main-content"  style="margin-top: 20px;">

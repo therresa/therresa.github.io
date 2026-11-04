@@ -43,7 +43,18 @@ def pca(components, data, class_data, classes):
         ax.set_xlabel(f'Principal Component 1')
         ax.set_ylabel(f'Principal Component 2')
         ax.set_zlabel(f'Principal Component 3')
-    
+
+    # find the total explained variance via numpy
+    eigenvalues = pca.explained_variance_
+    total_pca_variance = np.sum(eigenvalues)
+    total_data_variance = np.sum(np.trace(np.cov(data, rowvar=False)))
+    variance_explained = total_pca_variance / total_data_variance if total_data_variance != 0 else 0
+    print(f"manual: {variance_explained:.4f}")
+
+    # then, use the scikit-learn built-in attribute to find it instead
+    explained_variance_ratio = pca.explained_variance_ratio_
+    print(explained_variance_ratio)
+
     plt.title(f'PCA with {components} Component(s)')
     plt.legend(handles=scatter.legend_elements()[0], labels=classes)
     plt.show()
