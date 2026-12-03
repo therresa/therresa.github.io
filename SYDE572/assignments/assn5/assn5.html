@@ -67,32 +67,166 @@
       <img src="1c-00001.png" style="width: 40%; height: auto;">
       <p>As delta decreases, it can be observed that more iterations are taken. At delta = 1, there is only a single iteration, which progressively increases to 4, 6, 7, and 8. This makes sense. Since delta sets the acceptable threshold for convergence, this means that the greater delta is, the larger the acceptable threshold, and therefore the easier it is for the value iteration to converge. So, fewer iterations are necessary for larger delta thresholds, and vice-versa. However, it’s worth noting that this increase is not linear in nature, and is maybe closer to logarithmic, despite each delta value being only 10% of the last.</p>
 
-      <h3>1d) </h3>
-    </div>
-
-  <div class="main-content"  style="margin-top: 20px;">
-    <div class="window-titlebar">
-      <span class="title-text">File Explorer – Python Scripts</span>
-    </div>
-      <div class="explorer-addressbar">
-          <span>Address:</span>
-          <div class="address-box">C:\SYDE572\Assignment5\Scripts</div>
+      <h3>1d) Gridworld with 3 Walls</h3>
+      <p>Following the specified gridworld in the question, the following gridworld is produced: </p>
+      <img src="1d.png" style="width: 40%; height: auto;">
+      <p>After 136 iterations, the gridworld converges: </p>
+      <img src="1d-converged.png" style="width: 40%; height: auto;">
+      <h4>i) Value Function Evaluation</h4>
+      <p>No, the value function actually does not evaluate to 0 at squares that the agent cannot reach. Outside of the walls, the value iteration appears to function very normally. The values appear extremely similar to the original gridworld, if slightly greater. This makes sense, since the lava square is no longer present. However, the agent cannot move outside of the walls.</p>
+      <p>Looking at the gridworld code, “reachable” states are considered to be all states that are bounded within the gridspace. This doesn’t actually check whether there is any real path to the state. So, the value iteration continues to run on these squares regardless. </p>
+      <div class="code-editor">
+        <div class="editor-header">
+          <span class="editor-title">ValueIterationClass.py - Notepad</span>
         </div>
-        <div class="explorer-body">
-          <h2>Download Source Code</h2>
-          <p class="instruction">Click any of the files below to download the corresponding Python script:</p>
-          <div class="file-grid">
-            <a href="naive-bayes.py" download class="file-item">
-              <div class="py-file-icon">
-                <div class="code-line"></div>
-                <div class="code-line"></div>
-                <div class="code-line"></div>
-              </div>
-              <span class="file-name">naive-bayes.py</span>
-            </a>
-          </div>
+        <div class="editor-content">
+          <pre><code class="language-python">def _compute_reachable_state_space(self):
+        '''
+        Summary:
+            Starting with @self.start_state, determines all reachable states
+            and stores them in self.states.
+        '''
+
+        if self.reachability_done:
+            return
+
+        self.states = set(self.mdp.get_all_agent_states())
+
+        self.reachability_done = True
+          </code></pre>
         </div>
       </div>
+      <p>The above function is called to find all reachable states. However, it only calls on the GridWorldMDPClass function get_all_agent_states, which naively searches for all states that are not walls.</p>
+      <div class="code-editor">
+        <div class="editor-header">
+          <span class="editor-title">GridWorldMDPClass.py - Notepad</span>
+        </div>
+        <div class="editor-content">
+          <pre><code class="language-python">def get_all_agent_states(self):
+        ''' Returns all Grid world states '''
+        states = []
+        for x in range(1,self.width+1):
+            for y in range(1,self.height+1):
+                state = GridWorldState(x,y)
+                if ((x,y) in self.goal_locs):
+                    state._is_terminal = self.is_goal_terminal
+                if ((x,y) in self.lava_locs):
+                    state._is_terminal = self.is_lava_terminal
+                if not self.is_wall(x,y):
+                    states.append(state)
+        return states
+          </code></pre>
+        </div>
+      </div>
+      <h4>ii) Initial State Convergence</h4>
+      <p>The initial state is located at (1,1) on the grid. The negative reward on the initial square continues to accumulate, which makes sense. Every time the agent tries to move out of this initial square, it bounces back and accumulates -0.1 in rewards. This continues until convergence.</p>
+      <p>To calculate convergence, the assignment suggests using the Bellman backup formula, but we will use the Bellman optimality equation:</p>
+      <p>\[ V^*(s) = \max_{a \in \mathcal{A}} \sum_{s' \in \mathcal{S}} P(s' \mid s, a) \Big[ R(s, a, s') + \gamma V^*(s') \Big] \]</p>
+      <p>Applying it to the initial state (1,1), \( s_0 \), the agent must bounce off all of the walls surrounding it, so it has a probability of 1 of staying at \( s_0 \) and a probability of 0 of transitioning to any state \( s' \). This means that \( P(s' \mid s, a) \) evaluates to 0.</p>
+      <p>Looking at the reward, \( R(s, a, s') \), every transition gains a step reward of -0.1, so \( R(s, a, s') \) = -1.</p>
+      <p>As is default for the gridworld class, the gamma value is 0.95. Subbing in the knowns: </p>
+      <p>\[ V^*(s_0) = \max_{a \in \mathcal{A}} \Big[ 1 \cdot \big( -0.1 + 0.95\, V^*(s_0) \big) \Big] \]</p>
+      <p>\[ V^*(s_0) = -0.1 + 0.95\, V^*(s_0) \]</p>
+      <p>Solving for \[ V^*(s_0) \] yields a value of 2.0. Therefore, the initial state must converge to 2.0. This is further corroborated by the converged value previously shown in 1d).</p>
+      <p>It would have also been possible to take the limit of the Bellman backup as k tends to infinity. However, this method proves simpler as it does not require taking the limit of a series.</p>
+
+      <h3>e) Time Complexity</h3>
+      <h4>i) Times for Different Dimensions</h4>
+      <table>
+        <thead>
+          <tr>
+            <th>Dimensions</th>
+            <th>Time (s)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>5x5</td>
+            <td>0.1350</td>
+          </tr>
+          <tr>
+            <td>10x10</td>
+            <td>0.6830</td>
+          </tr>
+          <tr>
+            <td>15x15</td>
+            <td>1.4181</td>
+          </tr>
+          <tr>
+            <td>20x20</td>
+            <td>2.8426</td>
+          </tr>
+          <tr>
+            <td>25x25</td>
+            <td>4.7950</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>Looking at a plot of the number of grid squares (multiplied the dimensions together) by the time elapsed:</p>
+      <img src="1e.png" style="width: 40%; height: auto;">
+      <p>The relationships appears to be roughly linear with respect to the number of states, about \( O(|S|) \).</p>
+
+      <h4>ii) Time Complexity Analysis</h4>
+      <p>Looking at the provided pseudocode, there is an outer for loop over states \( S \), which adds a time complexity of \( O(|S|) \). However, we also don't know how many corresponding states there are to every possible action, for a generalized MDP. In the gridworld case, each action can correspond to only 1 state. But what if every action could correspond to all possible states? Then the complexity becomes \( |S| \times |A| \), which becomes a total time complexity of \( O(|S|^2 \times |A|) \).</p>
+
+      <h4>iii) Differences in Time Analyses</h4>
+      <p>It can be seen that the two analyses are not the same - part i) describes a linear time complexity, \( O(|S|) \), while part ii) shows that the time complexity is \( O(|S|^2 \times |A|) \), which is quadratic. However, this makes sense. Part ii) only describes a generalized MDP. If we actually plug in the states-to-action mapping (1 state possible for every action, up to 4 actions), then the time complexity simplifies down to O(|S|).</p>
+    
+      <h2>Problem 2: Q-Learning with Simple RL</h2>
+      <h3>2a) Q-Learning vs Value Iteration</h3>
+      <p>Value-iteration would not be well-suited for these types of problems. If the only information received is some type of reward depending on some circumstances, there is no information on the probabilities of moving state to state, nor a gamma factor to give weight to all subsequent possible states. Without this information, value-iteration cannot produce any meaningful results.</p>
+      <p>Conversely, q-learning is able to run effectively on these problems since the algorithm does not rely on probabilities or require a gamma value. By definition, it is model-free, so it can adapt and find an optimal policy to maximize reward.</p>
+      
+      <h3>2b) Different Epsilon Values</h3>
+      <p>At \( \epsilon = 0.01 \): </p>
+      <img src="2b-001.png" style="width: 40%; height: auto;">
+      <img src="cumulative_reward-ep001.png" style="width: 40%; height: auto;">
+      <p>At \( \epsilon = 0.5 \): </p>
+      <img src="2b-05.png" style="width: 40%; height: auto;">
+      <img src="cumulative_reward-ep05.png" style="width: 40%; height: auto;">
+      <p>At \( \epsilon = 0.99 \): </p>
+      <img src="2b-099.png" style="width: 40%; height: auto;">
+      <img src="cumulative_reward-ep099.png" style="width: 40%; height: auto;">
+
+      <p>Overall, it appears that the higher \( \epsilon \) is, the longer the training time becomes. Notice that at \( \epsilon = 0.99 \), the agent does not converge before the episode limit is hit (which is by default 500 episodes, with 200 steps in each episode). The values nearest to the goal are comparatively low (0.44 and 0.32) when comparing side by side with the lower \( epsilon \) values.</p>
+      
+      <p>At \( \epsilon = 1.0 \): </p>
+      <img src="2b-1.png" style="width: 40%; height: auto;">
+      <p>At \( \epsilon = 0 \):</p>
+      <img src="2b-0.png" style="width: 40%; height: auto;">
+      
+      <h4>i) ε = 1</h4>
+      <p>At \( \epsilon = 1\), the agent took, by far, the longest time exploring. This is because the \( \epsilon \) value is at its highest, which means that it completely discounts any accumulated knowledge and simply explores via random roaming. Because the agent is not able to use previous knowledge of rewards, it can only find a high reward path by chance.</p>
+      <h4>ii) ε = 0</h4>
+      <p>When \( \epsilon = 0\), the agent does not explore at all. It relies solely on what it knows to be the highest reward path. This means that the agent gets stuck in loops that can potentially be suboptimal, and prevents the agent from discovering other higher reward paths by random exploration. However, since every step costs -0.1 in rewards and we are bounded in a finite grid, this allows for convergence. </p>
+      <p>Looking at the cumulative reward graphs, \( \epsilon = 0.5 \) gave the best result by far. Very high \( \epsilon \) closely resembles random, since that is essentially how the policy converges. At \( \epsilon = 0.01 \), the agent does beat the random agent, but because of the low exploration, the agent was not as performant as other \( \epsilon \) values.</p>
+      <h3>2c) Different Values of α</h3>
+
+      <p>At \( \alpha = 0.01 \): </p>
+      <img src="2c-001.png" style="width: 40%; height: auto;">
+      <img src="cumulative_reward-a001.png" style="width: 40%; height: auto;">
+      <p>At \( \alpha = 0.5 \): </p>
+      <img src="2c-05.png" style="width: 40%; height: auto;">
+      <img src="cumulative_reward-a05.png" style="width: 40%; height: auto;">
+      <p>At \( \alpha = 0.99 \): </p>
+      <img src="2c-099.png" style="width: 40%; height: auto;">
+      <img src="cumulative_reward-a099.png" style="width: 40%; height: auto;">
+      <p>Looking at the cumulative reward graphs, the highest \( \alpha \) performed the best and was able to minimize cost across episodes thanks to its fast learning. Some noise is observed. Finally, the lowest \( \alpha \) performed worse than the random agent, since it is unable to adjust accordingly to newer updates and gets stuck on bad initial Q-values.</p>
+      
+      <h3>2d) Exploration Schemes</h3>
+      <p>Using the uniform scheme:</p>
+      <img src="2d-explore-cumulative-reward.png" style="width: 40%; height: auto;">
+      <img src="2d-explore-policy.png" style="width: 40%; height: auto;">
+      <p>Using the softmax scheme:</p>
+      <img src="2d-softmax-cumulative-reward.png" style="width: 40%; height: auto;">
+      <img src="2d-softmax-policy.png" style="width: 40%; height: auto;">
+      <p>Between the two policies, uniform seemed to iterate much faster compared to softmax, and showed an improved cumulative reward over the random agent and compared to softmax. While softmax's reward accumulation closesly matches the random agent, it seems as though it is a bit less noisy. Uniform relies primarily on the \( \epsilon \) value - the code indicates it uses \( \epsilon \) greedy q-policy. Meanwhile, softmax primarily looks at the q-values.</p>
+
+      <h3>2e) Annealing</h3>
+      <p>Annealing involves beginning with a high \( \epsilon \) to allow the agent to explore its environment and try actions to test out different areas of reward. Over time \( \epsilon \) decreases and the agent switches over to following the high-reward path that the agent was able to discover during its "exploration" in the beginning. This helps to avoid agents getting too hung up early on bad initial Q-values, and also prevents noisy or random moves wasting steps towards the end of the iterations. The same gradual decay occurs with \( \alpha \). This helps the agent place less weight on earlier Q-values that might be unhelpful. However, once some iterations have run, \( \alpha \) will have decayed and more weight will be placed on its past values and settle more effectively without wasting steps oscillating between Q-values.</p>
+
+      <h3>2f) Walls Experiment</h3>
+    </div>
   </div>
 </body>
 </html>
